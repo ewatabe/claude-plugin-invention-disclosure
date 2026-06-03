@@ -1,0 +1,17 @@
+{
+  "name": "invention-disclosure",
+  "description": "発明者（エンジニア）が特許事務所へ渡す発明開示資料一式（発明説明資料PPTX・請求項・図面PPTX・技術説明書DOCX）を作成する。法域非依存の共有エンジン＋法域別スキル（jp-invention-writeup / us-invention-writeup …）のモノレポ構成。",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "invention-disclosure",
+    "patent",
+    "invention",
+    "inventor",
+    "jpo",
+    "uspto",
+    "technical-writing",
+    "pptx",
+    "docx"
+  ]
+}

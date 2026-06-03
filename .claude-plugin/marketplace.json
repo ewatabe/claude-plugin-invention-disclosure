@@ -1,0 +1,14 @@
+{
+  "name": "invention-disclosure",
+  "owner": {
+    "name": "ewatabe",
+    "url": "https://github.com/ewatabe"
+  },
+  "plugins": [
+    {
+      "name": "invention-disclosure",
+      "source": "./",
+      "description": "発明者（エンジニア）が特許事務所へ渡す発明開示資料一式（発明説明資料PPTX・請求項・図面PPTX・技術説明書DOCX）を作成する Claude Code プラグイン。法域非依存の共有エンジン＋法域別パック（JPO / USPTO …）のモノレポ構成。"
+    }
+  ]
+}
