@@ -1,5 +1,9 @@
 # invention-disclosure (Claude Code plugin)
 
+<p align="center">
+  <img src="assets/icon-256.png" alt="invention-disclosure icon" width="128" height="128">
+</p>
+
 A Claude Code plugin that helps an **engineer/inventor prepare the invention-disclosure
 handoff package for a patent attorney**. It expands a raw idea and assembles an
 invention-explainer deck (PPTX), claims, figures (PPTX), and a technical writeup (DOCX)
