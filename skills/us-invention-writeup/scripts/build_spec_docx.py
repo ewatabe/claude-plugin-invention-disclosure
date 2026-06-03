@@ -241,6 +241,38 @@ def parse_figure_list(md: str) -> list[tuple[int, str]]:
     return out
 
 
+# Figure-type nouns that read naturally as "FIG. N is a <noun phrase>."
+_FIG_TYPE_RE = re.compile(
+    r"^(?:an?\s+)?(?:block\s+diagram|diagram|flow\s?chart|graph|chart|schematic|plot|"
+    r"table|view|perspective\s+view|cross[-\s]section|illustration|sequence\s+diagram|"
+    r"timing\s+diagram|circuit\s+diagram)\b",
+    re.IGNORECASE,
+)
+
+
+def format_fig_line(num: int, title: str) -> str:
+    """Render one "BRIEF DESCRIPTION OF THE DRAWINGS" line in USPTO style.
+
+    - Title already starting with "FIG"      -> use verbatim.
+    - Title starting with "is ..."            -> "FIG. N is ...".
+    - Title that is a figure-type noun phrase -> "FIG. N is a/an <title>." (no redundant
+      "diagram showing"; e.g. "block diagram of X" -> "FIG. N is a block diagram of X.").
+    - Otherwise                               -> "FIG. N is a diagram showing <title>.".
+    """
+    t = title.strip()
+    if re.match(r"^FIG", t, re.IGNORECASE):
+        return t if t.rstrip().endswith(".") else t + "."
+    if re.match(r"^is\b", t, re.IGNORECASE):
+        return f"FIG. {num} {t}".rstrip(".") + "."
+    if _FIG_TYPE_RE.match(t):
+        # Use existing article if the title already starts with a/an, else infer one.
+        if re.match(r"^an?\s+", t, re.IGNORECASE):
+            return f"FIG. {num} is {t}".rstrip(".") + "."
+        article = "an" if t[:1].lower() in "aeiou" else "a"
+        return f"FIG. {num} is {article} {t}".rstrip(".") + "."
+    return f"FIG. {num} is a diagram showing {t}."
+
+
 _PARA_MARKER_RE = re.compile(r"^\s*(?:\[\d{4}\]|【[０-９0-9]{4}】)\s*$")
 
 
@@ -339,24 +371,14 @@ def build(args):
     add_heading(doc, "BRIEF DESCRIPTION OF THE DRAWINGS", level=2)
     add_paragraph_plain(doc, counter.next())
     for num, t in fig_list:
-        if re.match(r"^\s*FIG", t, re.IGNORECASE):
-            add_paragraph_plain(doc, t if t.rstrip().endswith(".") else t + ".")
-        elif re.match(r"^\s*is\b", t, re.IGNORECASE):
-            add_paragraph_plain(doc, f"FIG. {num} {t}".rstrip(".") + ".")
-        else:
-            add_paragraph_plain(doc, f"FIG. {num} is a diagram showing {t}.")
+        add_paragraph_plain(doc, format_fig_line(num, t))
 
     # ---- DETAILED DESCRIPTION ----
     add_heading(doc, "DETAILED DESCRIPTION", level=2)
-    # Lexicography (define coined / non-standard terms broadly, up front)
+    # Lexicography (define coined / non-standard terms broadly, up front).
+    # The definitions file supplies its own lead-in as its first block, so no
+    # extra lead-in is injected here (consistent with the jp builder).
     if def_blocks:
-        add_paragraph_plain(doc, counter.next())
-        add_paragraph_plain(
-            doc,
-            "The following definitions apply throughout this disclosure. These "
-            "definitions are not limiting and are to be construed in light of the "
-            "disclosure as a whole.",
-        )
         for block in def_blocks:
             add_paragraph_plain(doc, counter.next())
             add_markdown_block(doc, block)

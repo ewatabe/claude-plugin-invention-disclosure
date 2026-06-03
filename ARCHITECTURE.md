@@ -81,10 +81,28 @@ Skill docs and code examples use two variables:
 - ✅ JPO pack ported from `claude-plugin-jp-invention-writeup` v0.2.0; paths updated to
   `${SHARED}` / `${SKILL_DIR}`. (Internal docs remain Japanese — output must be Japanese.)
 - ✅ USPTO pack: phases 1–4, claim rules, spec builder (`[0001]` numbering, lexicography,
-  abstract), and templates implemented. Refine against real US cases before production use.
-- ⬜ **Future work**: Phases 1 (idea expansion) and 2 (explainer deck) are highly
-  jurisdiction-neutral and could be promoted to `shared/phases/` to further reduce
-  duplication between packs. Currently each pack keeps its own copy.
+  abstract), and templates implemented and **validated end-to-end against a realistic
+  English sample case**. Two refinements came out of that validation: (a) figure lines
+  that are noun-phrase titles render as "FIG. N is a block diagram of …" rather than the
+  redundant "is a diagram showing block diagram …"; (b) the lexicography lead-in is taken
+  from the definitions file (no duplicate injected lead-in), consistent with the jp builder.
+
+### Sharing boundary: why phases are NOT shared (evaluated, not pursued)
+
+Promoting Phases 1 (idea expansion) and 2 (explainer deck) to `shared/phases/` was
+considered and **deliberately not done**. Phase docs are coupled on two axes:
+
+1. **Language** — jp phase docs are Japanese (output must be Japanese); us phase docs are English.
+2. **Idea-section schema** — `idea-expanded.md` uses jurisdiction-specific section titles that
+   the spec builder reads back (jp: `背景・現状の課題`, `解決手段の核` …; us: `Background`,
+   `Summary` …). A single shared phase would force one language and one schema, breaking the
+   other pack.
+
+Therefore the correct sharing boundary is the **engine** (scripts / render-tools / references /
+templates), which is already single-sourced in `shared/`. Cross-cutting *principles* (e.g. the
+all-element rule, defining coined terms up front) are intentionally restated in each pack's
+`claim-rules.md` / style guide, in that pack's language. This keeps each pack idiomatic while
+avoiding duplication of the actual engine code.
 
 ## Provenance
 
