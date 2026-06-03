@@ -1,39 +1,45 @@
 # invention-disclosure (Claude Code plugin)
 
-発明者（エンジニア）が **特許事務所へ渡す発明開示資料一式** を作成する Claude Code プラグイン。
-発明アイデアを膨らませ、出願審議会・事務所打合せ用の **発明説明資料PPTX**、**請求項**、**図面PPTX**、**技術説明書DOCX** を、対象法域の実務に沿った形式で揃える。
+A Claude Code plugin that helps an **engineer/inventor prepare the invention-disclosure
+handoff package for a patent attorney**. It expands a raw idea and assembles an
+invention-explainer deck (PPTX), claims, figures (PPTX), and a technical writeup (DOCX)
+in the format of the target patent jurisdiction.
 
-> 「特許明細書を書く」ツールではなく、**発明者が事務所に依頼するための材料（invention disclosure）を整える**ツール。
+> This is **not** a tool for writing a final patent specification. It produces the
+> *invention disclosure* materials an engineer hands to a patent attorney.
 
-## モノレポ構成（言語ではなく法域で分割）
+## Monorepo layout (split by jurisdiction, not language)
 
 ```
-shared/                          法域非依存の共有エンジン（図面・PPTX・レンダ基盤）
-skills/jp-invention-writeup/     JPO（日本特許庁）パック
-skills/us-invention-writeup/     USPTO パック（骨子のみ）
+shared/                          Jurisdiction-neutral engine (figures, PPTX, render tools)
+skills/jp-invention-writeup/     JPO (Japan Patent Office) pack — complete
+skills/us-invention-writeup/     USPTO pack
 ```
 
-設計思想と切り分けの詳細は [ARCHITECTURE.md](ARCHITECTURE.md) を参照。
+Claim formats and specification structures are not mere translations — they are different
+legal practices (e.g. JPO `(イ)(ロ)(ハ)` / `【請求項N】` vs USPTO `1. A system comprising:`).
+So the engine is single-sourced in `shared/`, and each jurisdiction's rules live in its own
+pack. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## インストール
+## Install
 
-### Claude Code の marketplace 経由（推奨）
+### Via the Claude Code marketplace (recommended)
 
 ```
 /plugin marketplace add https://github.com/ewatabe/claude-plugin-invention-disclosure
 /plugin install invention-disclosure@invention-disclosure
 ```
 
-ローカルクローンを使う場合:
+Using a local clone:
 
 ```
 /plugin marketplace add ~/claude-plugin-invention-disclosure
 /plugin install invention-disclosure@invention-disclosure
 ```
 
-### 依存環境
+### Dependencies
 
-プラグイン install 後、共有エンジンの Python / Node 依存を入れる:
+After installing the plugin, install the shared engine's Python / Node dependencies:
 
 ```bash
 cd ~/.claude/plugins/<...>/invention-disclosure/shared
@@ -41,15 +47,27 @@ pip install -r requirements.txt
 cd render-tools && npm install
 ```
 
-## 使い方
+## Usage
 
-法域に応じてスキルが起動する:
+The relevant skill triggers by jurisdiction:
 
-- 日本特許出願 → `jp-invention-writeup` スキル（「特許のアイデアを膨らませたい」「請求項を書きたい」等）
-- 米国特許出願 → `us-invention-writeup` スキル（骨子段階）
+- Japanese (JPO) application → `jp-invention-writeup`
+- US (USPTO) application → `us-invention-writeup`
 
-各スキルは4フェーズの対話的ワークフロー（アイデア膨らまし → 発明説明資料PPTX → 請求項 → 図面＋技術説明書）で資料を生成する。
+Each skill runs a 4-phase, interactive workflow:
 
-## ライセンス
+1. Expand the idea (prior-art screening, structured `idea-expanded.md`)
+2. Invention-explainer deck (PPTX) — shared slide pipeline
+3. Claims — jurisdiction-specific format
+4. Figures (PPTX) + technical writeup (DOCX) — shared figures, jurisdiction-specific spec
+
+## Pack status
+
+| Pack | Status |
+|---|---|
+| `jp-invention-writeup` (JPO) | Complete (ported from `claude-plugin-jp-invention-writeup` v0.2.0). Internal docs are in Japanese, as output must be Japanese. |
+| `us-invention-writeup` (USPTO) | Phases 1–4, claim rules, spec builder (`[0001]` numbering, lexicography, abstract), and templates implemented. Refine against real US cases before production use. |
+
+## License
 
 MIT

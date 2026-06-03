@@ -1,0 +1,30 @@
+What is claimed is:
+
+1. A system for <purpose>, comprising:
+   a <first element> configured to <function>;
+   a <second element> configured to <function>; and
+   a <third element> configured to <function>.
+
+2. The system of claim 1, wherein the <first element> is further configured to <limitation>.
+
+3. The system of claim 1, further comprising a <fourth element> configured to <function>.
+
+4. The system of claim 1, wherein <dependent limitation that is a primary differentiator>.
+
+5. A method comprising:
+   <step>;
+   <step>; and
+   <step>.
+
+6. The method of claim 5, further comprising <step>.
+
+7. A non-transitory computer-readable medium storing instructions that, when executed by
+   one or more processors, cause the one or more processors to perform the method of claim 5.
+
+# --- Drafting notes (delete before handoff) ---
+# - Claim 1 is the minimal core (3-5 elements). All-element rule: more elements = narrower.
+# - "comprising" = open-ended. Avoid "means for ..." unless §112(f) is intended.
+# - Keep concrete names (vendor/algorithm/DB) and cumulative limitations OUT of claim 1;
+#   put them in dependent claims (claims 2-4) as the prosecution reserve.
+# - Maintain antecedent basis: first mention "a/an <X>", later "the <X>".
+# - Provide system + method + CRM independent claims as applicable.

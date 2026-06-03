@@ -1,81 +1,93 @@
-# アーキテクチャ — invention-disclosure（モノレポ）
+# Architecture — invention-disclosure (monorepo)
 
-発明者（エンジニア）が特許事務所へ渡す **発明開示資料一式** を作る Claude Code プラグイン。
-**言語ではなく法域（jurisdiction）を軸に分割する**のが本リポジトリの設計思想。
+A Claude Code plugin that helps an engineer/inventor prepare the **invention-disclosure
+handoff package** for a patent attorney. The defining design choice: **split by
+jurisdiction, not by language.**
 
-## なぜ「言語」でなく「法域」で分けるのか
+## Why jurisdiction, not language
 
-請求項書式・明細書章立て・段落番号規約などは、単なる翻訳では済まない **制度そのもの**。
+Claim format, specification structure, and paragraph-numbering conventions are not mere
+translations — they are the legal practice itself.
 
-| 要素 | JPO | USPTO |
+| Element | JPO | USPTO |
 |---|---|---|
-| 請求項ラベル | `(イ)(ロ)(ハ)`、`【請求項N】` | `1. A system comprising:` |
-| 機能的記載 | 「〜する手段」 | means-plus-function（35 U.S.C. §112(f)） |
-| 明細書章立て | `【技術分野】【背景技術】…` | Field / Background / Summary / Detailed Description |
-| 段落番号 | 全角 `【００XX】` | `[0001]` |
+| Claim labels | `(イ)(ロ)(ハ)`, `【請求項N】` | `1. A system comprising:` |
+| Functional language | 「〜する手段」 | means-plus-function (35 U.S.C. §112(f)) |
+| Specification sections | `【技術分野】【背景技術】…` | Field / Background / Summary / Detailed Description |
+| Paragraph numbering | full-width `【００XX】` | `[0001]` |
 
-そのため「英語に直訳して1つにまとめる」のは誤り（JPO式クレームを英語で書くツールになる）。
-**共通エンジンは単一ソース、法域固有ルールはパックごとに分離**する。
+So "translate to English and merge into one" is wrong (it yields a tool that writes
+JPO-style claims in English). Instead: **single-source the shared engine; isolate each
+jurisdiction's rules in its own pack.**
 
-## ディレクトリ構成
+## Directory layout
 
 ```
 invention-disclosure/
 ├── .claude-plugin/
-│   ├── marketplace.json     マーケットプレイス定義
-│   └── plugin.json          プラグイン定義（複数スキル同梱）
-├── shared/                  ★ 法域非依存の共有エンジン（単一ソース）
-│   ├── scripts/             図面HTML→PNG→PPTX、PPTX組立、フォント基盤、画像生成
-│   ├── render-tools/        Puppeteer レンダラ（render_html.js）
-│   ├── references/          作図・スライド設計など中立リファレンス
-│   ├── templates/           中立テンプレート（図面spec・スライド・UIモック・アイデア構造）
-│   └── requirements.txt     Python 共有依存
+│   ├── marketplace.json     Marketplace definition
+│   └── plugin.json          Plugin definition (ships multiple skills)
+├── shared/                  ★ Jurisdiction-neutral engine (single source)
+│   ├── scripts/             Figure HTML→PNG→PPTX, PPTX assembly, font infra, image gen
+│   ├── render-tools/        Puppeteer renderer (render_html.js)
+│   ├── references/          Figure / slide design references (neutral)
+│   ├── templates/           Neutral templates (figure spec, slides, UI mock, idea structure)
+│   └── requirements.txt     Shared Python deps
 └── skills/
-    ├── jp-invention-writeup/   ★ JPOパック（日本特許庁実務）
+    ├── jp-invention-writeup/   ★ JPO pack (Japan Patent Office practice)
     │   ├── SKILL.md
-    │   ├── phases/             1-expand 〜 4-figures-and-spec
-    │   ├── references/         claim-rules.md（イロハ）, jpo-style.md
-    │   ├── scripts/            build_spec_docx.py（JPO明細書章立て・全角段落番号）
+    │   ├── phases/             1-expand … 4-figures-and-spec
+    │   ├── references/         claim-rules.md (イロハ), jpo-style.md
+    │   ├── scripts/            build_spec_docx.py (JPO sections, full-width numbering)
     │   └── templates/          claims.template.txt, term-definitions.template.md
-    └── us-invention-writeup/   ★ USPTOパック（骨子のみ。未完成）
+    └── us-invention-writeup/   ★ USPTO pack
         ├── SKILL.md
-        ├── references/         claim-rules.md（comprising / §112(f)）, uspto-style.md
-        └── templates/
+        ├── phases/             1-expand … 4-figures-and-spec (English)
+        ├── references/         claim-rules.md (comprising / §112(f)), uspto-style.md
+        ├── scripts/            build_spec_docx.py (USPTO sections, [0001] numbering)
+        └── templates/          claims.template.txt, term-definitions (lexicography)
 ```
 
-## パス規約
+## Path convention
 
-スキル内のドキュメント・コード例では2つの変数を使う:
+Skill docs and code examples use two variables:
 
-- `${SHARED}` = `${CLAUDE_PLUGIN_ROOT}/shared` — 共有エンジン
-- `${SKILL_DIR}` = `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>` — 法域固有資産
+- `${SHARED}` = `${CLAUDE_PLUGIN_ROOT}/shared` — the shared engine
+- `${SKILL_DIR}` = `${CLAUDE_PLUGIN_ROOT}/skills/<skill-name>` — jurisdiction-specific assets
 
-`${CLAUDE_PLUGIN_ROOT}` は Claude Code がプラグインルートに解決する環境変数。
+`${CLAUDE_PLUGIN_ROOT}` is the env var Claude Code resolves to the plugin root.
 
-## 何が共有で何が法域固有か
+## What is shared vs jurisdiction-specific
 
-| 区分 | 内容 | 配置 |
+| Category | Contents | Location |
 |---|---|---|
-| **共通エンジン** | 図面パイプライン、PPTX組立、レンダ基盤、画像生成、作図/スライド設計の指針、アイデア構造テンプレート | `shared/` |
-| **法域固有** | 請求項書式、明細書スタイル、技術説明書DOCXビルダ、用語定義の入れ方、請求項テンプレート | `skills/<jur>-invention-writeup/` |
-| **横断原則** | オールエレメント・ルール（独立項は最小コア、差別化軸は従属項）、造語の冒頭定義 | 各パックの claim-rules / style に記載（考え方は万国共通、書式は法域別） |
+| Shared engine | Figure pipeline, PPTX assembly, render tools, image gen, figure/slide design guidance, idea-structure templates | `shared/` |
+| Jurisdiction-specific | Claim format, spec style, spec-DOCX builder, how to insert definitions, claim templates | `skills/<jur>-invention-writeup/` |
+| Cross-cutting principle | All-element rule (independent claim = minimal core; differentiators → dependent claims), define coined terms up front | In each pack's claim-rules / style (the principle is universal; the format is jurisdiction-specific) |
 
-## 法域パックを追加する手順
+## Adding a jurisdiction pack
 
-1. `skills/<jur>-invention-writeup/` を作成
-2. `references/claim-rules.md`（その法域のクレーム書式）と `<jur>-style.md`（明細書スタイル）を書く
-3. 明細書ビルダ（`scripts/build_spec_*.py`）をその法域の章立てで用意。図面・PPTXは `${SHARED}` をそのまま使う
-4. `SKILL.md` に4フェーズのワークフローを記述（`${SHARED}` のスクリプトを参照）
-5. `plugin.json` の keywords に法域を追加
+1. Create `skills/<jur>-invention-writeup/`.
+2. Write `references/claim-rules.md` (that jurisdiction's claim format) and `<jur>-style.md`
+   (specification style).
+3. Author `scripts/build_spec_docx.py` with that jurisdiction's section order. Figures and
+   the PPTX pipeline reuse `${SHARED}` as-is.
+4. Write `SKILL.md` with the 4-phase workflow (referencing `${SHARED}` scripts).
+5. Add the jurisdiction to `plugin.json` keywords.
 
-## 移行状態（2026-05-28 時点）
+## Migration state
 
-- ✅ 共有エンジン（scripts / render-tools / references / templates）を `shared/` に集約
-- ✅ JPOパックを `skills/jp-invention-writeup/` に移植、パス参照を `${SHARED}` / `${SKILL_DIR}` に更新
-- ✅ USPTOパックは **骨子のみ**（claim-rules / style の雛形）。フェーズ・ビルダは未実装
-- ⬜ **今後の課題**: フェーズ1（アイデア膨らまし）・2（説明資料PPTX）は法域非依存度が高く、将来 `shared/phases/` へ昇格して法域間の重複を更に減らせる。現状は各パックが保持。
+- ✅ Shared engine (scripts / render-tools / references / templates) consolidated in `shared/`.
+- ✅ JPO pack ported from `claude-plugin-jp-invention-writeup` v0.2.0; paths updated to
+  `${SHARED}` / `${SKILL_DIR}`. (Internal docs remain Japanese — output must be Japanese.)
+- ✅ USPTO pack: phases 1–4, claim rules, spec builder (`[0001]` numbering, lexicography,
+  abstract), and templates implemented. Refine against real US cases before production use.
+- ⬜ **Future work**: Phases 1 (idea expansion) and 2 (explainer deck) are highly
+  jurisdiction-neutral and could be promoted to `shared/phases/` to further reduce
+  duplication between packs. Currently each pack keeps its own copy.
 
-## 由来
+## Provenance
 
-JPOパックは単独リポジトリ `claude-plugin-jp-invention-writeup`（v0.2.0）から移植。
-オリジナルは引き続き単独プラグインとしても利用可能。本モノレポは多法域展開用の発展形。
+The JPO pack originates from the standalone repo `claude-plugin-jp-invention-writeup`
+(v0.2.0), which remains usable as a single-jurisdiction plugin. This monorepo is the
+multi-jurisdiction evolution.
