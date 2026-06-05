@@ -21,7 +21,10 @@ consistent with the spec text. See `${SHARED}/references/figure-conventions.md`.
 ### 1. Figure list
 Decide the figures (typically 10–15): system diagram, module/block diagrams, hardware,
 data structures, flowcharts, screen examples, overall method flow. Record in
-`work/figure-list.md` as a table (`| FIG. 1 | title |`).
+`work/figure-list.md` as a table (`| FIG. 1 | title |`). Confirm the scope and the list with
+the inventor via `AskUserQuestion` (e.g. scale: mid-size 10–15 / large 20–30; "proceed with
+this list" vs. add/remove figures via "Other") before generating specs — locking it here
+minimizes rework.
 
 ### 2. Figure specs → PPTX (shared pipeline)
 ```bash

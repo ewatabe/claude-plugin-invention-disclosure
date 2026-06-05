@@ -18,7 +18,11 @@ Slides are authored as HTML and rendered to PNG via Puppeteer, then assembled in
 1. Draft slide content (markdown) from `idea-expanded.md`, using
    `${SHARED}/templates/invention-explainer.template.md` as the section guide
    (cover / agenda / background / problem / purpose / overview / points / examples /
-   prior-art / claims summary / closing).
+   prior-art / claims summary / closing). **Confirm this outline with the inventor via
+   `AskUserQuestion`** ("proceed to render" vs. "revise") before authoring HTML — fixing the
+   structure now is far cheaper than editing rendered slides. When interviewing for detailed
+   example slides (`${SHARED}/references/detailed-exhibit-design.md`), ask enumerable choices
+   (screen type / layout / design tone) as options, 3–5 (max 4 per call) at a time.
 2. Author HTML slides under `work/html-slides/` using
    `${SHARED}/templates/rich-slide.common.css` and the slide templates. See
    `${SHARED}/references/rich-slide-design.md` and `${SHARED}/references/detailed-exhibit-design.md`.

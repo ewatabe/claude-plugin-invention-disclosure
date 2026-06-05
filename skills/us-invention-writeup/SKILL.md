@@ -14,6 +14,38 @@ Builds the **inventor → patent attorney handoff package** for a US patent appl
 an invention-explainer deck, claims, figures, and a technical writeup the attorney uses
 to draft the application.
 
+## Interaction rule: ask decision points with AskUserQuestion (most important)
+
+Every phase is **interactive**. **Whenever the inventor must choose or decide something,
+use the `AskUserQuestion` tool with concrete options** — do not just write a plain-text
+question and wait for a reply. Presenting options lowers the inventor's cognitive load,
+sharpens the issue, and records the decision; free-text-only prompts get skimmed and lead
+to Claude filling gaps by guessing (which then propagates through every later phase).
+
+**Always use `AskUserQuestion` for, e.g.:**
+- Startup checklist (case name / new vs. resume / starting phase / template present / banana opt-in)
+- Invention category (system / method / CRM — `multiSelect`)
+- Independent-claim breadth (broad vs. narrow) and similar trade-offs
+- Screen type / layout / design tone and other enumerable design decisions (Phase 2)
+- Figure count / scope (e.g. mid-size 10–15, large 20–30) (Phase 4)
+- Which embodiment variations or which prior-art references to dig into (`multiSelect`)
+- **The review gate at the end of each phase** ("proceed to next phase" vs. "revise further")
+- Whether to overwrite existing deliverables (`output/*`)
+
+**How:**
+- Any question with enumerable answers → `AskUserQuestion`. Give 2–4 concrete options; put
+  the recommended one first and suffix its label with "(recommended)".
+- Put the **trade-off in each option's `description`** (e.g. "broad = wider scope but higher
+  rejection risk / narrow = easier to allow but smaller").
+- Non-exclusive choices (category coverage, embodiments, references) → `multiSelect: true`.
+- Bundle related decisions into **one `AskUserQuestion` (max 4 questions)**; don't ping-pong
+  one question at a time.
+- For genuinely open-ended input (the invention itself, specific numbers/proper nouns with no
+  candidate set), don't force options — but still present a Claude-drafted version first so the
+  inventor only has to correct it.
+- The inventor can always type a free answer via "Other" (auto-provided), so options can be
+  representative rather than exhaustive.
+
 ## Path convention
 
 This is a monorepo plugin. Use:
